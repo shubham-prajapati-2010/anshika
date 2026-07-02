@@ -1,0 +1,1192 @@
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Habit Tracker - Anshika Kapoor</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-page: #0f0f1a;
+  --bg-card: #141420;
+  --bg-card-hover: #1a1a2e;
+  --bg-input: #1e1e32;
+  --bg-elevated: #181828;
+  --border-subtle: #252540;
+  --border-hover: #353560;
+  --text-primary: #e8e8f0;
+  --text-secondary: #8b8ba8;
+  --text-muted: #5a5a78;
+  --accent-primary: #6366f1;
+  --accent-primary-glow: rgba(99, 102, 241, 0.3);
+  --accent-secondary: #ec4899;
+  --accent-secondary-glow: rgba(236, 72, 153, 0.3);
+  --accent-tertiary: #06b6d4;
+  --accent-tertiary-glow: rgba(6, 182, 212, 0.3);
+  --accent-quaternary: #f59e0b;
+  --accent-quaternary-glow: rgba(245, 158, 11, 0.3);
+  --success: #22c55e;
+  --success-glow: rgba(34, 197, 94, 0.3);
+  --danger: #ef4444;
+  --danger-glow: rgba(239, 68, 68, 0.3);
+  --warning: #f59e0b;
+  --glass-bg: rgba(20, 20, 32, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.15);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+.bg-particles {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none; overflow: hidden;
+}
+.particle {
+  position: absolute; border-radius: 50%; opacity: 0.15;
+  animation: float 20s infinite ease-in-out;
+}
+.particle:nth-child(1) {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--accent-primary), transparent 70%);
+  top: -100px; left: -100px; animation-delay: 0s;
+}
+.particle:nth-child(2) {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, var(--accent-secondary), transparent 70%);
+  bottom: -50px; right: -50px; animation-delay: -5s;
+}
+.particle:nth-child(3) {
+  width: 250px; height: 250px;
+  background: radial-gradient(circle, var(--accent-tertiary), transparent 70%);
+  top: 50%; left: 50%; animation-delay: -10s;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(30px, -30px) scale(1.05); }
+  50% { transform: translate(-20px, 20px) scale(0.95); }
+  75% { transform: translate(20px, 10px) scale(1.02); }
+}
+.grid-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.app-container {
+  position: relative; z-index: 1;
+  max-width: 1600px; margin: 0 auto; padding: 24px;
+}
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 32px; padding: 20px 32px;
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-glow), var(--shadow-md);
+}
+.brand-section { display: flex; align-items: center; gap: 16px; }
+.brand-icon {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center;
+  font-size: 24px; box-shadow: 0 0 20px var(--accent-primary-glow);
+}
+.brand-title {
+  font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800;
+  background: linear-gradient(135deg, var(--text-primary), var(--accent-primary));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  letter-spacing: -0.5px;
+}
+.brand-subtitle {
+  font-size: 12px; color: var(--text-secondary); font-weight: 500;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.owner-name {
+  font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 700;
+  color: var(--accent-tertiary); text-shadow: 0 0 20px var(--accent-tertiary-glow);
+  letter-spacing: 1px; display: flex; align-items: center; gap: 8px;
+}
+.owner-name::before {
+  content: ''; width: 8px; height: 8px;
+  background: var(--accent-tertiary); border-radius: 50%;
+  box-shadow: 0 0 10px var(--accent-tertiary-glow);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+}
+.date-navigator {
+  display: flex; justify-content: center; align-items: center; gap: 16px;
+  margin-bottom: 32px; padding: 16px 24px;
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+.nav-btn {
+  width: 40px; height: 40px; border: 1px solid var(--border-subtle);
+  background: var(--bg-card); color: var(--text-secondary);
+  border-radius: var(--radius-md); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s ease; font-size: 14px;
+}
+.nav-btn:hover {
+  background: var(--accent-primary); color: white;
+  border-color: var(--accent-primary); box-shadow: 0 0 15px var(--accent-primary-glow);
+}
+.date-display {
+  font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600;
+  color: var(--text-primary); min-width: 200px; text-align: center;
+}
+.date-selectors { display: flex; gap: 8px; align-items: center; }
+.date-selectors select {
+  background: var(--bg-input); border: 1px solid var(--border-subtle);
+  color: var(--text-primary); padding: 8px 12px; border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 13px; cursor: pointer; outline: none;
+  transition: all 0.3s ease;
+}
+.date-selectors select:hover, .date-selectors select:focus {
+  border-color: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary-glow);
+}
+.today-btn {
+  padding: 8px 20px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border: none; color: white; border-radius: var(--radius-full);
+  font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13px;
+  cursor: pointer; transition: all 0.3s ease;
+  box-shadow: 0 4px 15px var(--accent-primary-glow);
+}
+.today-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 25px var(--accent-primary-glow); }
+.main-grid {
+  display: grid; grid-template-columns: 1fr 380px; gap: 24px; margin-bottom: 24px;
+}
+@media (max-width: 1200px) { .main-grid { grid-template-columns: 1fr; } }
+.left-column { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 768px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+.stat-card {
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 20px; text-align: center; transition: all 0.3s ease;
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.stat-card:hover::before { opacity: 1; }
+.stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--border-hover); }
+.stat-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px; font-size: 18px;
+}
+.stat-icon.blue { background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); }
+.stat-icon.pink { background: rgba(236, 72, 153, 0.15); color: var(--accent-secondary); }
+.stat-icon.cyan { background: rgba(6, 182, 212, 0.15); color: var(--accent-tertiary); }
+.stat-icon.orange { background: rgba(245, 158, 11, 0.15); color: var(--accent-quaternary); }
+.stat-value { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.stat-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+.chart-card {
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 24px; box-shadow: var(--shadow-md);
+}
+.chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.chart-title { font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 600; color: var(--text-primary); text-transform: uppercase; letter-spacing: 1px; }
+.chart-badge {
+  padding: 4px 12px; background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2);
+  color: var(--accent-primary); border-radius: var(--radius-full); font-size: 11px; font-weight: 600; letter-spacing: 1px;
+}
+.chart-container { height: 280px; position: relative; }
+.habits-card {
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 24px; box-shadow: var(--shadow-md);
+}
+.habits-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.habits-title { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 700; color: var(--text-primary); }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+.tool-btn {
+  padding: 8px 16px; border: 1px solid var(--border-subtle); background: var(--bg-card);
+  color: var(--text-secondary); border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; transition: all 0.3s ease;
+}
+.tool-btn:hover { background: var(--accent-primary); color: white; border-color: var(--accent-primary); box-shadow: 0 0 15px var(--accent-primary-glow); }
+.tool-btn.danger:hover { background: var(--danger); border-color: var(--danger); box-shadow: 0 0 15px var(--danger-glow); }
+.tool-btn.warning:hover { background: var(--warning); border-color: var(--warning); box-shadow: 0 0 15px rgba(245, 158, 11, 0.3); }
+
+/* SCROLL WRAPPER for the habits grid — allows horizontal scroll */
+.habits-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 8px;
+}
+.habits-scroll::-webkit-scrollbar { height: 10px; }
+.habits-inner {
+  min-width: 1100px;
+}
+
+.category-section { margin-bottom: 20px; }
+.category-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  padding: 8px 12px; background: var(--bg-elevated); border-radius: var(--radius-sm); border-left: 3px solid var(--accent-primary);
+}
+.category-header.morning { border-left-color: var(--accent-primary); }
+.category-header.afternoon { border-left-color: var(--accent-tertiary); }
+.category-header.night { border-left-color: var(--accent-secondary); }
+.category-header.universal { border-left-color: var(--accent-quaternary); }
+.category-icon {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+}
+.category-icon.morning { background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); }
+.category-icon.afternoon { background: rgba(6, 182, 212, 0.15); color: var(--accent-tertiary); }
+.category-icon.night { background: rgba(236, 72, 153, 0.15); color: var(--accent-secondary); }
+.category-icon.universal { background: rgba(245, 158, 11, 0.15); color: var(--accent-quaternary); }
+.category-name { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; }
+.category-name.morning { color: var(--accent-primary); }
+.category-name.afternoon { color: var(--accent-tertiary); }
+.category-name.night { color: var(--accent-secondary); }
+.category-name.universal { color: var(--accent-quaternary); }
+.habit-row {
+  display: grid; grid-template-columns: 160px 50px repeat(31, minmax(28px, 1fr)); gap: 6px;
+  align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-subtle);
+  transition: background 0.2s ease;
+}
+.habit-row:hover { background: var(--bg-elevated); border-radius: var(--radius-sm); }
+.habit-name { font-size: 13px; font-weight: 500; color: var(--text-primary); padding-left: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.habit-count { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-align: center; }
+.day-cell {
+  aspect-ratio: 1; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; transition: all 0.3s ease; position: relative;
+  min-width: 28px; min-height: 28px;
+}
+.day-cell:hover { border-color: var(--accent-primary); box-shadow: 0 0 8px var(--accent-primary-glow); transform: scale(1.15); z-index: 10; }
+.day-cell.checked {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  border-color: transparent; color: white; box-shadow: 0 0 10px var(--accent-primary-glow);
+}
+.day-cell.checked::after { content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 10px; }
+.day-cell.today { border-color: var(--accent-tertiary); box-shadow: 0 0 8px var(--accent-tertiary-glow); }
+.day-headers {
+  display: grid; grid-template-columns: 160px 50px repeat(31, minmax(28px, 1fr)); gap: 6px;
+  margin-bottom: 8px; padding: 0 0 8px 0; border-bottom: 1px solid var(--border-hover);
+}
+.day-header-cell { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+.day-header-cell:first-child, .day-header-cell:nth-child(2) { text-align: left; padding-left: 12px; }
+
+.pie-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+@media (max-width: 768px) { .pie-row { grid-template-columns: 1fr; } }
+.pie-card {
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 24px; box-shadow: var(--shadow-md); text-align: center;
+}
+.pie-card.wide-pie { grid-column: 1 / -1; padding: 20px; }
+.pie-chart-container { height: 250px; display: flex; align-items: center; justify-content: center; }
+.daily-pie-controls {
+  display: flex; gap: 8px; justify-content: center; align-items: center;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.daily-pie-controls input[type="date"] {
+  background: var(--bg-input); border: 1px solid var(--border-subtle);
+  color: var(--text-primary); padding: 6px 10px; border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 12px; outline: none;
+  color-scheme: dark;
+}
+.daily-pie-controls input[type="date"]:focus {
+  border-color: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary-glow);
+}
+.daily-pie-controls .today-mini-btn {
+  padding: 6px 14px; background: linear-gradient(135deg, var(--accent-tertiary), var(--accent-primary));
+  border: none; color: white; border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-weight: 600; font-size: 11px; cursor: pointer;
+  transition: all 0.3s ease; letter-spacing: 1px;
+}
+.daily-pie-controls .today-mini-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 15px var(--accent-primary-glow); }
+.daily-pie-label {
+  font-size: 12px; color: var(--text-secondary); margin-top: 12px;
+  font-weight: 500; letter-spacing: 1px;
+}
+.daily-pie-label strong { color: var(--accent-tertiary); font-weight: 700; }
+
+/* RIGHT COLUMN — 2x2 grid of widgets */
+.right-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-content: start;
+}
+@media (max-width: 480px) {
+  .right-column { grid-template-columns: 1fr; }
+}
+.widget-card {
+  background: var(--glass-bg); backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  padding: 18px; box-shadow: var(--shadow-md); transition: all 0.3s ease;
+  min-height: 200px;
+  display: flex; flex-direction: column;
+}
+.widget-card:hover { border-color: var(--border-hover); box-shadow: var(--shadow-lg); }
+.widget-card.wide { grid-column: 1 / -1; min-height: auto; }
+.widget-title {
+  font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 600;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px;
+  margin-bottom: 12px; text-align: center;
+}
+.widget-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+.realtime-display {
+  font-family: 'Outfit', sans-serif; font-size: 26px; font-weight: 800;
+  color: var(--text-primary); text-align: center; letter-spacing: 1.5px;
+  text-shadow: 0 0 20px rgba(255,255,255,0.1);
+}
+.realtime-ampm { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+
+.timer-display {
+  font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700;
+  color: var(--text-primary); text-align: center; letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.timer-inputs { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; align-items: center; }
+.timer-input {
+  width: 54px; padding: 8px 6px; background: var(--bg-input); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm); color: var(--text-primary); text-align: center;
+  font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; outline: none;
+  -moz-appearance: textfield;
+}
+.timer-input::-webkit-outer-spin-button,
+.timer-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.timer-input:focus { border-color: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary-glow); }
+.timer-sep { font-size: 14px; font-weight: 700; color: var(--text-muted); align-self: center; }
+.timer-controls { display: flex; gap: 6px; justify-content: center; }
+.ctrl-btn {
+  padding: 7px 14px; border: none; border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; cursor: pointer;
+  transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px;
+}
+.ctrl-btn.start { background: linear-gradient(135deg, var(--success), #16a34a); color: white; box-shadow: 0 4px 15px var(--success-glow); }
+.ctrl-btn.start:hover { transform: translateY(-2px); box-shadow: 0 6px 25px var(--success-glow); }
+.ctrl-btn.reset { background: var(--bg-input); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+.ctrl-btn.reset:hover { background: var(--danger); color: white; border-color: var(--danger); box-shadow: 0 4px 15px var(--danger-glow); }
+
+.stopwatch-display {
+  font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700;
+  color: var(--text-primary); text-align: center; letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+.daydate-day { font-size: 12px; color: var(--accent-tertiary); font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px; text-align: center; }
+.daydate-date { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 800; text-align: center; color: var(--text-primary); line-height: 1.3; }
+
+.wide-body { padding: 0 4px; }
+.week-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.week-item:last-child { margin-bottom: 0; }
+.week-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); min-width: 55px; }
+.week-bar-bg { flex: 1; height: 8px; background: var(--bg-input); border-radius: var(--radius-full); overflow: hidden; }
+.week-bar-fill { height: 100%; border-radius: var(--radius-full); background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)); transition: width 0.6s ease; box-shadow: 0 0 10px var(--accent-primary-glow); }
+.week-percent { font-size: 11px; font-weight: 700; color: var(--text-primary); min-width: 36px; text-align: right; }
+
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); z-index: 1000;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl); padding: 32px; width: 100%; max-width: 420px;
+  box-shadow: var(--shadow-lg); animation: modalIn 0.3s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-title { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 24px; color: var(--text-primary); }
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.form-input, .form-select {
+  width: 100%; padding: 12px 16px; background: var(--bg-input); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm); color: var(--text-primary); font-family: 'Inter', sans-serif;
+  font-size: 14px; outline: none; transition: all 0.3s ease;
+}
+.form-input:focus, .form-select:focus { border-color: var(--accent-primary); box-shadow: 0 0 15px var(--accent-primary-glow); }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+.modal-btn { padding: 12px 24px; border: none; border-radius: var(--radius-sm); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+.modal-btn.cancel { background: var(--bg-input); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+.modal-btn.cancel:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+.modal-btn.save { background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); color: white; box-shadow: 0 4px 15px var(--accent-primary-glow); }
+.modal-btn.save:hover { transform: translateY(-2px); box-shadow: 0 6px 25px var(--accent-primary-glow); }
+.modal-btn.delete { background: var(--danger); color: white; }
+.modal-btn.delete:hover { box-shadow: 0 4px 15px var(--danger-glow); }
+.footer { text-align: center; padding: 40px 20px; margin-top: 40px; border-top: 1px solid var(--border-subtle); }
+.footer-brand {
+  font-family: 'Outfit', sans-serif; font-size: 32px; font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px;
+}
+.footer-tagline { font-size: 13px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+@media (max-width: 768px) {
+  .header { flex-direction: column; gap: 16px; text-align: center; }
+  .date-navigator { flex-wrap: wrap; }
+  .realtime-display { font-size: 22px; }
+  .timer-display, .stopwatch-display { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="bg-particles">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+<div class="grid-overlay"></div>
+
+<div class="app-container">
+  <div class="header">
+    <div class="brand-section">
+      <div class="brand-icon"><i class="fas fa-chart-line"></i></div>
+      <div>
+        <div class="brand-title">Monthly Habit Tracker</div>
+        <div class="brand-subtitle">Daily Progress &amp; Analytics</div>
+      </div>
+    </div>
+    <div class="owner-name">ANSHIKA KAPOOR</div>
+  </div>
+
+  <div class="date-navigator">
+    <button class="nav-btn" onclick="changePeriod(-1)"><i class="fas fa-chevron-left"></i></button>
+    <div class="date-display" id="dateDisplay">July 2026</div>
+    <button class="nav-btn" onclick="changePeriod(1)"><i class="fas fa-chevron-right"></i></button>
+    <div class="date-selectors">
+      <select id="yearSelect" onchange="updateDateFromSelectors()"><option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option><option value="2030">2030</option></select>
+      <select id="monthSelect" onchange="updateDateFromSelectors()">
+        <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
+        <option value="3">Apr</option><option value="4">May</option><option value="5">Jun</option>
+        <option value="6">Jul</option><option value="7">Aug</option><option value="8">Sep</option>
+        <option value="9">Oct</option><option value="10">Nov</option><option value="11">Dec</option>
+      </select>
+    </div>
+    <button class="today-btn" onclick="goToToday()">Today</button>
+  </div>
+
+  <div class="main-grid">
+    <div class="left-column">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-percentage"></i></div>
+          <div class="stat-value" id="statCompletion">63%</div>
+          <div class="stat-label">Completion</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon pink"><i class="fas fa-fire"></i></div>
+          <div class="stat-value" id="statStreak">13</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon cyan"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-value" id="statCompleted">175</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fas fa-list-check"></i></div>
+          <div class="stat-value" id="statTotal">9</div>
+          <div class="stat-label">Total Habits</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="chart-title">Monthly Completion Trend</div>
+          <div class="chart-badge">Analytics</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="lineChart" width="1289" height="560" style="display: block; box-sizing: border-box; height: 280px; width: 644.6px;"></canvas>
+        </div>
+      </div>
+
+      <div class="habits-card">
+        <div class="habits-header">
+          <div class="habits-title">Daily Habits</div>
+          <div class="toolbar">
+            <button class="tool-btn" onclick="openModal('add')"><i class="fas fa-plus"></i> Add</button>
+            <button class="tool-btn" onclick="openModal('edit')"><i class="fas fa-edit"></i> Edit</button>
+            <button class="tool-btn danger" onclick="openModal('delete')"><i class="fas fa-trash"></i> Delete</button>
+            <button class="tool-btn warning" onclick="clearAllCheckboxes()"><i class="fas fa-eraser"></i> Clear All</button>
+          </div>
+        </div>
+        <div class="habits-scroll">
+          <div class="habits-inner" id="habitsContainer"><div class="day-headers"><div class="day-header-cell">Habit</div><div class="day-header-cell">#</div><div class="day-header-cell">1</div><div class="day-header-cell">2</div><div class="day-header-cell">3</div><div class="day-header-cell">4</div><div class="day-header-cell">5</div><div class="day-header-cell">6</div><div class="day-header-cell">7</div><div class="day-header-cell">8</div><div class="day-header-cell">9</div><div class="day-header-cell">10</div><div class="day-header-cell">11</div><div class="day-header-cell">12</div><div class="day-header-cell">13</div><div class="day-header-cell">14</div><div class="day-header-cell">15</div><div class="day-header-cell">16</div><div class="day-header-cell">17</div><div class="day-header-cell">18</div><div class="day-header-cell">19</div><div class="day-header-cell">20</div><div class="day-header-cell">21</div><div class="day-header-cell">22</div><div class="day-header-cell">23</div><div class="day-header-cell">24</div><div class="day-header-cell">25</div><div class="day-header-cell">26</div><div class="day-header-cell">27</div><div class="day-header-cell">28</div><div class="day-header-cell">29</div><div class="day-header-cell">30</div><div class="day-header-cell">31</div></div><div class="category-section"><div class="category-header morning"><div class="category-icon morning"><i class="fas fa-sun"></i></div><div class="category-name morning">Morning</div></div><div class="habit-row"><div class="habit-name" title="Meditation">Meditation</div><div class="habit-count">22</div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 1)"></div><div class="day-cell today" onclick="toggleDay('morning', 'm1', 2)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 3)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 4)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 5)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 6)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 7)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 8)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 9)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 10)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 11)"></div><div class="day-cell" onclick="toggleDay('morning', 'm1', 12)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 13)"></div><div class="day-cell" onclick="toggleDay('morning', 'm1', 14)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 15)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 16)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 17)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 18)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 19)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 20)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 21)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 22)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 23)"></div><div class="day-cell" onclick="toggleDay('morning', 'm1', 24)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 25)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm1', 26)"></div><div class="day-cell" onclick="toggleDay('morning', 'm1', 27)"></div><div class="day-cell" onclick="toggleDay('morning', 'm1', 28)"></div><div class="day-cell" onclick="toggleDay('morning', 'm1', 29)"></div><div class="day-cell" onclick="toggleDay('morning', 'm1', 30)"></div><div class="day-cell" onclick="toggleDay('morning', 'm1', 31)"></div></div><div class="habit-row"><div class="habit-name" title="Journaling">Journaling</div><div class="habit-count">21</div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 1)"></div><div class="day-cell checked today" onclick="toggleDay('morning', 'm2', 2)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 3)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 4)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 5)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 6)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 7)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 8)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 9)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 10)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 11)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 12)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 13)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 14)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 15)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 16)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 17)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 18)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 19)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 20)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 21)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 22)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 23)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 24)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 25)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm2', 26)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 27)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 28)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 29)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 30)"></div><div class="day-cell" onclick="toggleDay('morning', 'm2', 31)"></div></div><div class="habit-row"><div class="habit-name" title="Reading">Reading</div><div class="habit-count">18</div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 1)"></div><div class="day-cell checked today" onclick="toggleDay('morning', 'm3', 2)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 3)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 4)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 5)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 6)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 7)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 8)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 9)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 10)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 11)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 12)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 13)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 14)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 15)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 16)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 17)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 18)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 19)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 20)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 21)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 22)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 23)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 24)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 25)"></div><div class="day-cell checked" onclick="toggleDay('morning', 'm3', 26)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 27)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 28)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 29)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 30)"></div><div class="day-cell" onclick="toggleDay('morning', 'm3', 31)"></div></div></div><div class="category-section"><div class="category-header afternoon"><div class="category-icon afternoon"><i class="fas fa-cloud-sun"></i></div><div class="category-name afternoon">Afternoon</div></div><div class="habit-row"><div class="habit-name" title="Gym">Gym</div><div class="habit-count">19</div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 1)"></div><div class="day-cell checked today" onclick="toggleDay('afternoon', 'a1', 2)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 3)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 4)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 5)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 6)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 7)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 8)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 9)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 10)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 11)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 12)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 13)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 14)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 15)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 16)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 17)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 18)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 19)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 20)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 21)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 22)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 23)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 24)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 25)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a1', 26)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 27)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 28)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 29)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 30)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a1', 31)"></div></div><div class="habit-row"><div class="habit-name" title="Study">Study</div><div class="habit-count">18</div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 1)"></div><div class="day-cell checked today" onclick="toggleDay('afternoon', 'a2', 2)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 3)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 4)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 5)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 6)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 7)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 8)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 9)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 10)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 11)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 12)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 13)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 14)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 15)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 16)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 17)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 18)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 19)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 20)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 21)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 22)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 23)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 24)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 25)"></div><div class="day-cell checked" onclick="toggleDay('afternoon', 'a2', 26)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 27)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 28)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 29)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 30)"></div><div class="day-cell" onclick="toggleDay('afternoon', 'a2', 31)"></div></div></div><div class="category-section"><div class="category-header night"><div class="category-icon night"><i class="fas fa-moon"></i></div><div class="category-name night">Night</div></div><div class="habit-row"><div class="habit-name" title="Stretching">Stretching</div><div class="habit-count">21</div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 1)"></div><div class="day-cell checked today" onclick="toggleDay('night', 'n1', 2)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 3)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 4)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 5)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 6)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 7)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 8)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 9)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 10)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 11)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 12)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 13)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 14)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 15)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 16)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 17)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 18)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 19)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 20)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 21)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 22)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 23)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 24)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 25)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n1', 26)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 27)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 28)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 29)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 30)"></div><div class="day-cell" onclick="toggleDay('night', 'n1', 31)"></div></div><div class="habit-row"><div class="habit-name" title="Floss">Floss</div><div class="habit-count">20</div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 1)"></div><div class="day-cell checked today" onclick="toggleDay('night', 'n2', 2)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 3)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 4)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 5)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 6)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 7)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 8)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 9)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 10)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 11)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 12)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 13)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 14)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 15)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 16)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 17)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 18)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 19)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 20)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 21)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 22)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 23)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 24)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 25)"></div><div class="day-cell checked" onclick="toggleDay('night', 'n2', 26)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 27)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 28)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 29)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 30)"></div><div class="day-cell" onclick="toggleDay('night', 'n2', 31)"></div></div></div><div class="category-section"><div class="category-header universal"><div class="category-icon universal"><i class="fas fa-globe"></i></div><div class="category-name universal">Universal</div></div><div class="habit-row"><div class="habit-name" title="Hydration">Hydration</div><div class="habit-count">19</div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 1)"></div><div class="day-cell checked today" onclick="toggleDay('universal', 'u1', 2)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 3)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 4)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 5)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 6)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 7)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 8)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 9)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 10)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 11)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 12)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 13)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 14)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 15)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 16)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 17)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 18)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 19)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 20)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 21)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 22)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 23)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 24)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 25)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u1', 26)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 27)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 28)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 29)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 30)"></div><div class="day-cell" onclick="toggleDay('universal', 'u1', 31)"></div></div><div class="habit-row"><div class="habit-name" title="No Sugar">No Sugar</div><div class="habit-count">17</div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 1)"></div><div class="day-cell checked today" onclick="toggleDay('universal', 'u2', 2)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 3)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 4)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 5)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 6)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 7)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 8)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 9)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 10)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 11)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 12)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 13)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 14)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 15)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 16)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 17)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 18)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 19)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 20)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 21)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 22)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 23)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 24)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 25)"></div><div class="day-cell checked" onclick="toggleDay('universal', 'u2', 26)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 27)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 28)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 29)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 30)"></div><div class="day-cell" onclick="toggleDay('universal', 'u2', 31)"></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: 2x2 grid of widgets (Real Time | Timer / Stopwatch | Day & Date), plus Weekly Progress spans full width below -->
+    <div class="right-column">
+      <div class="widget-card">
+        <div class="widget-title">Real Time</div>
+        <div class="widget-body">
+          <div class="realtime-display" id="realTime">08:52:01<span class="realtime-ampm">PM</span></div>
+        </div>
+      </div>
+
+      <div class="widget-card">
+        <div class="widget-title">Timer</div>
+        <div class="widget-body">
+          <div class="timer-display" id="timerDisplay">00:00:00</div>
+          <div class="timer-inputs">
+            <input type="number" class="timer-input" id="timerHH" min="0" max="99" value="00">
+            <span class="timer-sep">:</span>
+            <input type="number" class="timer-input" id="timerMM" min="0" max="59" value="00">
+            <span class="timer-sep">:</span>
+            <input type="number" class="timer-input" id="timerSS" min="0" max="59" value="00">
+          </div>
+          <div class="timer-controls">
+            <button class="ctrl-btn start" id="timerStartBtn" onclick="toggleTimer()">Start</button>
+            <button class="ctrl-btn reset" onclick="resetTimer()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget-card">
+        <div class="widget-title">Stopwatch</div>
+        <div class="widget-body">
+          <div class="stopwatch-display" id="stopwatchDisplay">00:00:00</div>
+          <div class="timer-controls">
+            <button class="ctrl-btn start" id="swStartBtn" onclick="toggleStopwatch()">Start</button>
+            <button class="ctrl-btn reset" onclick="resetStopwatch()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget-card">
+        <div class="widget-title">Day &amp; Date</div>
+        <div class="widget-body">
+          <div class="daydate-day" id="dayName">Thursday</div>
+          <div class="daydate-date" id="fullDate">July 2, 2026</div>
+        </div>
+      </div>
+
+      <div class="widget-card wide">
+        <div class="widget-title">Weekly Progress</div>
+        <div class="wide-body" id="weeklyProgress"><div class="week-item"><div class="week-label">Week 1</div><div class="week-bar-bg"><div class="week-bar-fill" style="width: 86%"></div></div><div class="week-percent">86%</div></div><div class="week-item"><div class="week-label">Week 2</div><div class="week-bar-bg"><div class="week-bar-fill" style="width: 57%"></div></div><div class="week-percent">57%</div></div><div class="week-item"><div class="week-label">Week 3</div><div class="week-bar-bg"><div class="week-bar-fill" style="width: 71%"></div></div><div class="week-percent">71%</div></div><div class="week-item"><div class="week-label">Week 4</div><div class="week-bar-bg"><div class="week-bar-fill" style="width: 63%"></div></div><div class="week-percent">63%</div></div><div class="week-item"><div class="week-label">Week 5</div><div class="week-bar-bg"><div class="week-bar-fill" style="width: 0%"></div></div><div class="week-percent">0%</div></div></div>
+      </div>
+
+      <div class="pie-card wide-pie">
+        <div class="chart-header" style="justify-content: center;">
+          <div class="chart-title">Overview Monthly Progress</div>
+        </div>
+        <div class="pie-chart-container">
+          <canvas id="monthlyPieChart" width="1305" height="500" style="display: block; box-sizing: border-box; height: 250px; width: 652.6px;"></canvas>
+        </div>
+      </div>
+
+      <div class="pie-card wide-pie">
+        <div class="chart-header" style="justify-content: center;">
+          <div class="chart-title">Daily Habit Completion Ratio</div>
+        </div>
+        <div class="daily-pie-controls">
+          <button class="nav-btn" onclick="changeDailyPieDate(-1)" title="Previous day"><i class="fas fa-chevron-left"></i></button>
+          <input type="date" id="dailyPieDate" onchange="onDailyPieDateChange()">
+          <button class="nav-btn" onclick="changeDailyPieDate(1)" title="Next day"><i class="fas fa-chevron-right"></i></button>
+          <button class="today-mini-btn" onclick="goToTodayDailyPie()"><i class="fas fa-calendar-day"></i> Today</button>
+        </div>
+        <div class="pie-chart-container">
+          <canvas id="dailyPieChart" width="1305" height="500" style="display: block; box-sizing: border-box; height: 250px; width: 652.6px;"></canvas>
+        </div>
+        <div class="daily-pie-label" id="dailyPieLabel"><strong>TODAY</strong> · July 2, 2026 — <strong>8 / 9</strong> habits completed (89%)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-brand">ANSHIKA KAPOOR</div>
+    <div class="footer-tagline">Crafted with precision &amp; passion</div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-title" id="modalTitle">Add Habit</div>
+    <div class="form-group" id="nameGroup">
+      <label class="form-label">Habit Name</label>
+      <input type="text" class="form-input" id="habitNameInput" placeholder="Enter habit name...">
+    </div>
+    <div class="form-group" id="catGroup">
+      <label class="form-label">Category</label>
+      <select class="form-select" id="habitCategoryInput">
+        <option value="morning">Morning</option>
+        <option value="afternoon">Afternoon</option>
+        <option value="night">Night</option>
+        <option value="universal">Universal</option>
+      </select>
+    </div>
+    <div class="form-group" id="habitSelectGroup" style="display:none;">
+      <label class="form-label">Select Habit</label>
+      <select class="form-select" id="habitSelectInput"></select>
+    </div>
+    <div class="modal-actions" id="modalActions">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn save" onclick="saveHabit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== STORAGE KEYS ===================== */
+const LS_HABITS = 'aht_habits_v1';
+const LS_SNAPSHOTS = 'aht_daily_snapshots_v1'; // { 'YYYY-MM-DD': { completed, total } }
+
+/* ===================== STATE ===================== */
+let currentDate = new Date();
+let dailyPieDate = new Date(); // date currently displayed in daily pie chart
+let habits = loadHabits();
+let dailySnapshots = loadSnapshots();
+
+function loadHabits() {
+  const raw = localStorage.getItem(LS_HABITS);
+  if (raw) {
+    try { return JSON.parse(raw); } catch (e) {}
+  }
+  // Default seed
+  return {
+    morning: [{ id: 'm1', name: 'Meditation', days: {} },{ id: 'm2', name: 'Journaling', days: {} },{ id: 'm3', name: 'Reading', days: {} }],
+    afternoon: [{ id: 'a1', name: 'Gym', days: {} },{ id: 'a2', name: 'Study', days: {} }],
+    night: [{ id: 'n1', name: 'Stretching', days: {} },{ id: 'n2', name: 'Floss', days: {} }],
+    universal: [{ id: 'u1', name: 'Hydration', days: {} },{ id: 'u2', name: 'No Sugar', days: {} }]
+  };
+}
+function saveHabits() { localStorage.setItem(LS_HABITS, JSON.stringify(habits)); }
+function loadSnapshots() {
+  const raw = localStorage.getItem(LS_SNAPSHOTS);
+  if (raw) { try { return JSON.parse(raw); } catch (e) {} }
+  return {};
+}
+function saveSnapshots() { localStorage.setItem(LS_SNAPSHOTS, JSON.stringify(dailySnapshots)); }
+
+let modalMode = 'add';
+let lineChart, monthlyPieChart, dailyPieChart;
+
+/* ===================== HELPERS ===================== */
+function getDaysInMonth(year, month) { return new Date(year, month + 1, 0).getDate(); }
+function getMonthName(month) { return ['January','February','March','April','May','June','July','August','September','October','November','December'][month]; }
+function getDayName(day) { return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][day]; }
+function pad(n) { return String(n).padStart(2, '0'); }
+function toYMD(dateObj) {
+  return dateObj.getFullYear() + '-' + pad(dateObj.getMonth() + 1) + '-' + pad(dateObj.getDate());
+}
+function generateId(category) {
+  const prefix = category[0];
+  const existing = habits[category].map(h => h.id);
+  let num = 1;
+  while (existing.includes(prefix + num)) num++;
+  return prefix + num;
+}
+
+/* ===================== YEAR SELECT (auto range) ===================== */
+function buildYearOptions() {
+  const sel = document.getElementById('yearSelect');
+  const now = new Date().getFullYear();
+  const start = Math.min(2024, now - 2);
+  const end = Math.max(2030, now + 4);
+  let html = '';
+  for (let y = start; y <= end; y++) html += '<option value="' + y + '">' + y + '</option>';
+  sel.innerHTML = html;
+}
+
+/* ===================== DATE NAV ===================== */
+function updateDateDisplay() {
+  document.getElementById('dateDisplay').textContent = getMonthName(currentDate.getMonth()) + ' ' + currentDate.getFullYear();
+  document.getElementById('yearSelect').value = currentDate.getFullYear();
+  document.getElementById('monthSelect').value = currentDate.getMonth();
+}
+function changePeriod(dir) { currentDate.setMonth(currentDate.getMonth() + dir); refreshAll(); }
+function updateDateFromSelectors() {
+  currentDate = new Date(parseInt(document.getElementById('yearSelect').value), parseInt(document.getElementById('monthSelect').value), 1);
+  refreshAll();
+}
+function goToToday() { currentDate = new Date(); refreshAll(); }
+function refreshAll() { updateDateDisplay(); renderHabits(); updateStats(); updateCharts(); }
+
+/* ===================== RENDER HABITS ===================== */
+function renderHabits() {
+  const container = document.getElementById('habitsContainer');
+  const year = currentDate.getFullYear(), month = currentDate.getMonth();
+  const daysInMonth = getDaysInMonth(year, month);
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+  const todayDay = today.getDate();
+  let html = '';
+  html += '<div class="day-headers"><div class="day-header-cell">Habit</div><div class="day-header-cell">#</div>';
+  for (let d = 1; d <= daysInMonth; d++) html += '<div class="day-header-cell">' + d + '</div>';
+  html += '</div>';
+  const categories = [
+    { key: 'morning', label: 'Morning', icon: 'fa-sun' },
+    { key: 'afternoon', label: 'Afternoon', icon: 'fa-cloud-sun' },
+    { key: 'night', label: 'Night', icon: 'fa-moon' },
+    { key: 'universal', label: 'Universal', icon: 'fa-globe' }
+  ];
+  const monthKey = year + '-' + pad(month + 1);
+  categories.forEach(cat => {
+    if (!habits[cat.key] || habits[cat.key].length === 0) return;
+    html += '<div class="category-section">';
+    html += '<div class="category-header ' + cat.key + '">';
+    html += '<div class="category-icon ' + cat.key + '"><i class="fas ' + cat.icon + '"></i></div>';
+    html += '<div class="category-name ' + cat.key + '">' + cat.label + '</div></div>';
+    habits[cat.key].forEach(habit => {
+      const monthDays = (habit.days && habit.days[monthKey]) || {};
+      const count = Object.keys(monthDays).filter(d => monthDays[d]).length;
+      html += '<div class="habit-row">';
+      html += '<div class="habit-name" title="' + habit.name + '">' + habit.name + '</div>';
+      html += '<div class="habit-count">' + count + '</div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isChecked = monthDays[d] || false;
+        const isToday = isCurrentMonth && d === todayDay;
+        const classes = ['day-cell'];
+        if (isChecked) classes.push('checked');
+        if (isToday) classes.push('today');
+        html += '<div class="' + classes.join(' ') + '" onclick="toggleDay(\'' + cat.key + '\', \'' + habit.id + '\', ' + d + ')"></div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+function toggleDay(category, habitId, day) {
+  const habit = habits[category].find(h => h.id === habitId);
+  if (!habit) return;
+  const monthKey = currentDate.getFullYear() + '-' + pad(currentDate.getMonth() + 1);
+  if (!habit.days) habit.days = {};
+  if (!habit.days[monthKey]) habit.days[monthKey] = {};
+  habit.days[monthKey][day] = !habit.days[monthKey][day];
+  saveHabits();
+  // If the toggled day is TODAY, refresh today's daily snapshot in real-time
+  const today = new Date();
+  if (currentDate.getFullYear() === today.getFullYear() &&
+      currentDate.getMonth() === today.getMonth() &&
+      day === today.getDate()) {
+    saveDailySnapshot(today);
+  }
+  renderHabits();
+  updateStats();
+  updateCharts();
+}
+function clearAllCheckboxes() {
+  if (!confirm('Are you sure you want to clear all checkboxes for ' + getMonthName(currentDate.getMonth()) + ' ' + currentDate.getFullYear() + '?')) return;
+  const monthKey = currentDate.getFullYear() + '-' + pad(currentDate.getMonth() + 1);
+  Object.values(habits).flat().forEach(h => {
+    if (h.days && h.days[monthKey]) delete h.days[monthKey];
+  });
+  saveHabits();
+  // Also clear any snapshots inside this month
+  Object.keys(dailySnapshots).forEach(k => { if (k.startsWith(monthKey + '-')) delete dailySnapshots[k]; });
+  saveSnapshots();
+  renderHabits(); updateStats(); updateCharts();
+}
+
+/* ===================== STATS ===================== */
+function getMonthDays(habit, y, m) {
+  const k = y + '-' + pad(m + 1);
+  return (habit.days && habit.days[k]) || {};
+}
+function updateStats() {
+  const allHabits = Object.values(habits).flat();
+  const totalHabits = allHabits.length;
+  const y = currentDate.getFullYear(), m = currentDate.getMonth();
+  const totalDays = getDaysInMonth(y, m);
+  const totalPossible = totalHabits * totalDays;
+  let totalCompleted = 0, bestStreak = 0;
+  allHabits.forEach(h => {
+    const md = getMonthDays(h, y, m);
+    const days = Object.keys(md).filter(d => md[d]).length;
+    totalCompleted += days;
+    let streak = 0, maxStreak = 0;
+    for (let d = 1; d <= totalDays; d++) {
+      if (md[d]) { streak++; maxStreak = Math.max(maxStreak, streak); }
+      else { streak = 0; }
+    }
+    bestStreak = Math.max(bestStreak, maxStreak);
+  });
+  const completion = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+  document.getElementById('statCompletion').textContent = completion + '%';
+  document.getElementById('statStreak').textContent = bestStreak;
+  document.getElementById('statCompleted').textContent = totalCompleted;
+  document.getElementById('statTotal').textContent = totalHabits;
+  updateWeeklyProgress();
+}
+function updateWeeklyProgress() {
+  const container = document.getElementById('weeklyProgress');
+  const y = currentDate.getFullYear(), m = currentDate.getMonth();
+  const totalDays = getDaysInMonth(y, m);
+  const allHabits = Object.values(habits).flat();
+  let html = '';
+  for (let week = 1; week <= 5; week++) {
+    const startDay = (week - 1) * 7 + 1;
+    const endDay = Math.min(week * 7, totalDays);
+    if (startDay > totalDays) break;
+    let weekCompleted = 0, weekTotal = 0;
+    allHabits.forEach(h => {
+      const md = getMonthDays(h, y, m);
+      for (let d = startDay; d <= endDay; d++) { weekTotal++; if (md[d]) weekCompleted++; }
+    });
+    const pct = weekTotal > 0 ? Math.round((weekCompleted / weekTotal) * 100) : 0;
+    html += '<div class="week-item"><div class="week-label">Week ' + week + '</div><div class="week-bar-bg"><div class="week-bar-fill" style="width: ' + pct + '%"></div></div><div class="week-percent">' + pct + '%</div></div>';
+  }
+  container.innerHTML = html;
+}
+
+/* ===================== CHARTS ===================== */
+function initCharts() {
+  Chart.defaults.color = '#8b8ba8';
+  Chart.defaults.borderColor = '#252540';
+  Chart.defaults.font.family = 'Inter';
+  const lineCtx = document.getElementById('lineChart').getContext('2d');
+  const gradientFill = lineCtx.createLinearGradient(0, 0, 0, 280);
+  gradientFill.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
+  gradientFill.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+  lineChart = new Chart(lineCtx, {
+    type: 'line',
+    data: { labels: Array.from({length: 31}, (_, i) => i + 1), datasets: [{ label: 'Completion', data: [], borderColor: '#6366f1', backgroundColor: gradientFill, borderWidth: 3, pointBackgroundColor: '#6366f1', pointBorderColor: '#141420', pointBorderWidth: 2, pointRadius: 5, pointHoverRadius: 7, fill: true, tension: 0.4 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#141420', borderColor: '#252540', borderWidth: 1, titleColor: '#e8e8f0', bodyColor: '#8b8ba8', padding: 12, cornerRadius: 8 } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 0 } }, y: { beginAtZero: true, grid: { color: '#252540', borderDash: [5, 5] }, ticks: { font: { size: 10 }, stepSize: 1 } } } }
+  });
+  const monthlyPieCtx = document.getElementById('monthlyPieChart').getContext('2d');
+  monthlyPieChart = new Chart(monthlyPieCtx, {
+    type: 'doughnut',
+    data: { labels: ['Completed', 'Remaining'], datasets: [{ data: [0, 100], backgroundColor: ['#6366f1', '#1e1e32'], borderColor: '#141420', borderWidth: 3, hoverOffset: 8 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'bottom', labels: { padding: 20, font: { size: 12 }, usePointStyle: true } } } },
+    plugins: [{ id: 'centerText', beforeDraw: function(chart) { const ctx = chart.ctx; ctx.save(); ctx.font = 'bold 28px Outfit'; ctx.fillStyle = '#e8e8f0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const val = chart.data.datasets[0].data[0]; ctx.fillText(val + '%', chart.width / 2, chart.height / 2 - 8); ctx.font = '12px Inter'; ctx.fillStyle = '#8b8ba8'; ctx.fillText('Completion', chart.width / 2, chart.height / 2 + 14); ctx.restore(); } }]
+  });
+  const dailyPieCtx = document.getElementById('dailyPieChart').getContext('2d');
+  dailyPieChart = new Chart(dailyPieCtx, {
+    type: 'doughnut',
+    data: { labels: ['Completed', 'Not Completed'], datasets: [{ data: [0, 1], backgroundColor: ['#22c55e', '#ef4444'], borderColor: '#141420', borderWidth: 3, hoverOffset: 8 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 }, usePointStyle: true } }, tooltip: { backgroundColor: '#141420', borderColor: '#252540', borderWidth: 1, padding: 12, cornerRadius: 8 } } },
+    plugins: [{ id: 'dailyCenterText', beforeDraw: function(chart) { const ctx = chart.ctx; ctx.save(); ctx.font = 'bold 22px Outfit'; ctx.fillStyle = '#e8e8f0'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const done = chart.data.datasets[0].data[0]; const total = done + chart.data.datasets[0].data[1]; const pct = total > 0 ? Math.round((done / total) * 100) : 0; ctx.fillText(pct + '%', chart.width / 2, chart.height / 2 - 6); ctx.font = '11px Inter'; ctx.fillStyle = '#8b8ba8'; ctx.fillText(done + ' / ' + total, chart.width / 2, chart.height / 2 + 14); ctx.restore(); } }]
+  });
+}
+function updateCharts() {
+  const allHabits = Object.values(habits).flat();
+  const y = currentDate.getFullYear(), m = currentDate.getMonth();
+  const totalDays = getDaysInMonth(y, m);
+  const totalHabits = allHabits.length;
+  const totalPossible = totalHabits * totalDays;
+  let totalCompleted = 0;
+  allHabits.forEach(h => { const md = getMonthDays(h, y, m); Object.keys(md).forEach(d => { if (md[d]) totalCompleted++; }); });
+  const completion = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+  monthlyPieChart.data.datasets[0].data = [completion, 100 - completion];
+  monthlyPieChart.update();
+  // Line chart
+  const dailyData = [];
+  for (let d = 1; d <= totalDays; d++) {
+    let dayCount = 0;
+    allHabits.forEach(h => { const md = getMonthDays(h, y, m); if (md[d]) dayCount++; });
+    dailyData.push(dayCount);
+  }
+  lineChart.data.datasets[0].data = dailyData;
+  lineChart.data.labels = Array.from({length: totalDays}, (_, i) => i + 1);
+  lineChart.update('none');
+  // Daily pie chart uses its own state
+  updateDailyPieChart();
+}
+
+/* ===================== DAILY PIE — live for today, historical for past ===================== */
+function getDailyStatsForDate(dateObj) {
+  // Returns { completed, total } for the given calendar date across ALL habits.
+  const today = new Date();
+  const isSameDay = dateObj.getFullYear() === today.getFullYear() &&
+                    dateObj.getMonth() === today.getMonth() &&
+                    dateObj.getDate() === today.getDate();
+  if (isSameDay) {
+    // Live compute from current habits
+    return computeDailyStatsLive(dateObj);
+  }
+  // Historical: read snapshot if available
+  const key = toYMD(dateObj);
+  if (dailySnapshots[key]) return dailySnapshots[key];
+  // Fallback: compute from stored habit data (in case snapshot missed)
+  return computeDailyStatsLive(dateObj);
+}
+function computeDailyStatsLive(dateObj) {
+  const y = dateObj.getFullYear(), m = dateObj.getMonth(), d = dateObj.getDate();
+  const monthKey = y + '-' + pad(m + 1);
+  const allHabits = Object.values(habits).flat();
+  let completed = 0;
+  const total = allHabits.length;
+  allHabits.forEach(h => {
+    const md = (h.days && h.days[monthKey]) || {};
+    if (md[d]) completed++;
+  });
+  return { completed, total };
+}
+function saveDailySnapshot(dateObj) {
+  const key = toYMD(dateObj);
+  dailySnapshots[key] = computeDailyStatsLive(dateObj);
+  saveSnapshots();
+}
+function updateDailyPieChart() {
+  const stats = getDailyStatsForDate(dailyPieDate);
+  const done = stats.completed;
+  const total = stats.total;
+  const notDone = Math.max(total - done, 0);
+  dailyPieChart.data.datasets[0].data = total > 0 ? [done, notDone] : [0, 1];
+  dailyPieChart.update();
+  // Label
+  const today = new Date();
+  const isToday = toYMD(dailyPieDate) === toYMD(today);
+  const dateStr = getMonthName(dailyPieDate.getMonth()) + ' ' + dailyPieDate.getDate() + ', ' + dailyPieDate.getFullYear();
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('dailyPieLabel').innerHTML =
+    (isToday ? '<strong>TODAY</strong> · ' : '') +
+    dateStr + ' — <strong>' + done + ' / ' + total + '</strong> habits completed (' + pct + '%)';
+  // Sync date input
+  document.getElementById('dailyPieDate').value = toYMD(dailyPieDate);
+}
+function onDailyPieDateChange() {
+  const v = document.getElementById('dailyPieDate').value;
+  if (!v) return;
+  const parts = v.split('-').map(Number);
+  dailyPieDate = new Date(parts[0], parts[1] - 1, parts[2]);
+  updateDailyPieChart();
+}
+function changeDailyPieDate(dir) {
+  dailyPieDate.setDate(dailyPieDate.getDate() + dir);
+  updateDailyPieChart();
+}
+function goToTodayDailyPie() {
+  dailyPieDate = new Date();
+  updateDailyPieChart();
+}
+
+/* ===================== MIDNIGHT ROLLOVER ===================== */
+let lastKnownDay = toYMD(new Date());
+function checkMidnightRollover() {
+  const now = new Date();
+  const nowKey = toYMD(now);
+  if (nowKey !== lastKnownDay) {
+    // Day changed — snapshot the PREVIOUS day (lastKnownDay)
+    const [ly, lm, ld] = lastKnownDay.split('-').map(Number);
+    const prevDate = new Date(ly, lm - 1, ld);
+    saveDailySnapshot(prevDate);
+    lastKnownDay = nowKey;
+    // If user is viewing "today", refresh to new today
+    updateDailyPieChart();
+    updateDayDate();
+  }
+}
+
+/* ===================== TIMER ===================== */
+let timerInterval = null, timerRunning = false, timerSeconds = 0;
+function toggleTimer() {
+  const btn = document.getElementById('timerStartBtn');
+  if (timerRunning) {
+    clearInterval(timerInterval); timerRunning = false;
+    btn.textContent = 'Start'; btn.style.background = '';
+  } else {
+    const hh = parseInt(document.getElementById('timerHH').value) || 0;
+    const mm = parseInt(document.getElementById('timerMM').value) || 0;
+    const ss = parseInt(document.getElementById('timerSS').value) || 0;
+    if (timerSeconds <= 0) timerSeconds = hh * 3600 + mm * 60 + ss;
+    if (timerSeconds <= 0) return;
+    timerRunning = true; btn.textContent = 'Pause';
+    btn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval); timerRunning = false;
+        btn.textContent = 'Start'; btn.style.background = '';
+        timerSeconds = 0;
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+}
+function updateTimerDisplay() {
+  const h = Math.floor(timerSeconds / 3600);
+  const m = Math.floor((timerSeconds % 3600) / 60);
+  const s = timerSeconds % 60;
+  document.getElementById('timerDisplay').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+}
+function resetTimer() {
+  clearInterval(timerInterval); timerRunning = false; timerSeconds = 0;
+  const btn = document.getElementById('timerStartBtn');
+  btn.textContent = 'Start'; btn.style.background = '';
+  document.getElementById('timerHH').value = '00';
+  document.getElementById('timerMM').value = '00';
+  document.getElementById('timerSS').value = '00';
+  document.getElementById('timerDisplay').textContent = '00:00:00';
+}
+
+/* ===================== STOPWATCH ===================== */
+let swInterval = null, swRunning = false, swSeconds = 0;
+function toggleStopwatch() {
+  const btn = document.getElementById('swStartBtn');
+  if (swRunning) {
+    clearInterval(swInterval); swRunning = false;
+    btn.textContent = 'Start'; btn.style.background = '';
+  } else {
+    swRunning = true; btn.textContent = 'Pause';
+    btn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+    swInterval = setInterval(() => { swSeconds++; updateStopwatchDisplay(); }, 1000);
+  }
+}
+function updateStopwatchDisplay() {
+  const h = Math.floor(swSeconds / 3600);
+  const m = Math.floor((swSeconds % 3600) / 60);
+  const s = swSeconds % 60;
+  document.getElementById('stopwatchDisplay').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+}
+function resetStopwatch() {
+  clearInterval(swInterval); swRunning = false; swSeconds = 0;
+  const btn = document.getElementById('swStartBtn');
+  btn.textContent = 'Start'; btn.style.background = '';
+  updateStopwatchDisplay();
+}
+
+/* ===================== REAL TIME / DAY ===================== */
+function updateRealTime() {
+  const now = new Date();
+  let h = now.getHours();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12; h = h ? h : 12;
+  const m = pad(now.getMinutes());
+  const s = pad(now.getSeconds());
+  document.getElementById('realTime').innerHTML = pad(h) + ':' + m + ':' + s + '<span class="realtime-ampm">' + ampm + '</span>';
+  // Also check for day rollover here (runs every second, cheap)
+  checkMidnightRollover();
+}
+function updateDayDate() {
+  const now = new Date();
+  document.getElementById('dayName').textContent = getDayName(now.getDay());
+  document.getElementById('fullDate').textContent = getMonthName(now.getMonth()) + ' ' + now.getDate() + ', ' + now.getFullYear();
+}
+
+/* ===================== MODAL (Add / Edit / Delete) ===================== */
+function openModal(mode) {
+  modalMode = mode;
+  const overlay = document.getElementById('modalOverlay');
+  const title = document.getElementById('modalTitle');
+  const nameGroup = document.getElementById('nameGroup');
+  const catGroup = document.getElementById('catGroup');
+  const selectGroup = document.getElementById('habitSelectGroup');
+  const actions = document.getElementById('modalActions');
+  if (mode === 'add') {
+    title.textContent = 'Add New Habit';
+    nameGroup.style.display = 'block';
+    catGroup.style.display = 'block';
+    selectGroup.style.display = 'none';
+    actions.innerHTML = '<button class="modal-btn cancel" onclick="closeModal()">Cancel</button><button class="modal-btn save" onclick="saveHabit()">Save</button>';
+    document.getElementById('habitNameInput').value = '';
+  } else if (mode === 'edit') {
+    title.textContent = 'Edit Habit';
+    nameGroup.style.display = 'block';
+    catGroup.style.display = 'block';
+    selectGroup.style.display = 'block';
+    actions.innerHTML = '<button class="modal-btn cancel" onclick="closeModal()">Cancel</button><button class="modal-btn save" onclick="saveHabit()">Update</button>';
+    populateHabitSelect();
+  } else if (mode === 'delete') {
+    title.textContent = 'Delete Habit';
+    nameGroup.style.display = 'none';
+    catGroup.style.display = 'none';
+    selectGroup.style.display = 'block';
+    actions.innerHTML = '<button class="modal-btn cancel" onclick="closeModal()">Cancel</button><button class="modal-btn delete" onclick="deleteHabit()">Delete</button>';
+    populateHabitSelect();
+  }
+  overlay.classList.add('active');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+function populateHabitSelect() {
+  const select = document.getElementById('habitSelectInput');
+  select.innerHTML = '';
+  Object.keys(habits).forEach(cat => {
+    habits[cat].forEach(h => {
+      const opt = document.createElement('option');
+      opt.value = cat + '|' + h.id;
+      opt.textContent = h.name + ' (' + cat + ')';
+      select.appendChild(opt);
+    });
+  });
+}
+function saveHabit() {
+  if (modalMode === 'add') {
+    const name = document.getElementById('habitNameInput').value.trim();
+    const cat = document.getElementById('habitCategoryInput').value;
+    if (!name) { alert('Please enter a habit name'); return; }
+    const id = generateId(cat);
+    habits[cat].push({ id: id, name: name, days: {} });
+  } else if (modalMode === 'edit') {
+    const selected = document.getElementById('habitSelectInput').value;
+    if (!selected) { alert('Please select a habit to edit'); return; }
+    const [oldCat, oldId] = selected.split('|');
+    const habitIndex = habits[oldCat].findIndex(h => h.id === oldId);
+    if (habitIndex === -1) { alert('Habit not found'); return; }
+    const habit = habits[oldCat][habitIndex];
+    const newName = document.getElementById('habitNameInput').value.trim();
+    const newCat = document.getElementById('habitCategoryInput').value;
+    if (newName) habit.name = newName;
+    if (newCat !== oldCat) {
+      habits[oldCat].splice(habitIndex, 1);
+      habit.id = generateId(newCat);
+      habits[newCat].push(habit);
+    }
+  }
+  saveHabits();
+  closeModal(); renderHabits(); updateStats(); updateCharts();
+}
+function deleteHabit() {
+  const selected = document.getElementById('habitSelectInput').value;
+  if (!selected) { alert('Please select a habit to delete'); return; }
+  const [cat, id] = selected.split('|');
+  const habit = habits[cat].find(h => h.id === id);
+  if (!habit) return;
+  if (!confirm('Are you sure you want to delete "' + habit.name + '"?')) return;
+  habits[cat] = habits[cat].filter(h => h.id !== id);
+  saveHabits();
+  closeModal(); renderHabits(); updateStats(); updateCharts();
+}
+
+/* ===================== INIT ===================== */
+function init() {
+  buildYearOptions();
+  updateDateDisplay();
+  renderHabits();
+  updateStats();
+  initCharts();
+  updateCharts();
+  updateRealTime();
+  updateDayDate();
+  // Save today's snapshot on load (keeps history current even without a full-day session)
+  saveDailySnapshot(new Date());
+  setInterval(updateRealTime, 1000);
+  setInterval(updateDayDate, 60000);
+}
+window.addEventListener('DOMContentLoaded', init);
+</script>
+<script defer="" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;7f7b0fd8732c4326aae4b9d58d5c514a&quot;,&quot;server_timing&quot;:{&quot;name&quot;:{&quot;cfCacheStatus&quot;:true,&quot;cfEdge&quot;:true,&quot;cfExtPri&quot;:true,&quot;cfL4&quot;:true,&quot;cfOrigin&quot;:true,&quot;cfSpeedBrain&quot;:true},&quot;location_startswith&quot;:null}}" crossorigin="anonymous"></script>
+
+
+</body></html>
